@@ -29,6 +29,12 @@ services:
       ENABLE_SSL_PROXY: "FALSE"
       APP_NEW_FETCHING_LIBRARY: "TRUE"
       PHP_MEMORY_LIMIT: "256M"
+
+      FREESCOUT_APP_REMOTE_HOST_WHITE_LIST: ${FREESCOUT_APP_REMOTE_HOST_WHITE_LIST}
+    deploy:
+      resources:
+        limits:
+          memory: 500M
     restart: always
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -44,6 +50,21 @@ services:
       MARIADB_DATABASE: freescout
     restart: always
 
+  meilisearch:
+    image: getmeili/meilisearch:v1.60
+    volumes:
+      - meilisearch_index:/meili_data
+    environment:
+      MEILI_MASTER_KEY: "${MEILI_MASTER_KEY}"
+      MEILI_MAX_INDEXING_MEMORY: "100Mb"
+      MEILI_DB_PATH: /meili_data
+    deploy:
+      resources:
+        limits:
+          memory: 1000M
+    restart: always
+
 volumes:
   freescout_data:
   database:
+  meilisearch_index:
